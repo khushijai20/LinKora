@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  links        Link[]
+  collections  Collection[]
+  campaigns    Campaign[]
+}
+
+model Collection {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  links     Link[]
+
+  @@unique([userId, name])
+  @@index([userId])
+}
+
+model Link {
+  id               String        @id @default(cuid())
+  userId           String?
+  user             User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  collectionId     String?
+  collection       Collection?   @relation(fields: [collectionId], references: [id], onDelete: SetNull)
+  originalUrl      String
+  shortCode        String        @unique
+  title            String?
+  passwordHash     String?
+  expiresAt        DateTime?
+  startsAt         DateTime?
+  maxClicks        Int?
+  totalClicks      Int           @default(0)
+  isActive         Boolean       @default(true)
+  analyticsEnabled Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  clicks           Click[]
+  healthChecks     HealthCheck[]
+
+  @@index([userId])
+  @@index([collectionId])
+  @@index([shortCode])
+  @@index([createdAt])
+}
+
+model Click {
+  id              String   @id @default(cuid())
+  linkId          String
+  link            Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  visitorHash     String
+  device          String
+  browser         String
+  operatingSystem String
+  referrer        String
+  createdAt       DateTime @default(now())
+
+  @@index([linkId])
+  @@index([linkId, createdAt])
+  @@index([linkId, visitorHash])
+}
+
+model Campaign {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  originalUrl     String
+  campaignSource  String
+  campaignMedium  String
+  campaignName    String
+  campaignTerm    String?
+  campaignContent String?
+  generatedUrl    String
+  createdAt       DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model HealthCheck {
+  id           String   @id @default(cuid())
+  linkId       String
+  link         Link     @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  status       String
+  httpStatus   Int?
+  errorMessage String?
+  checkedAt    DateTime @default(now())
+
+  @@index([linkId])
+  @@index([linkId, checkedAt])
+}

@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+client/node_modules/
+server/node_modules/
+
+# Environment
+.env
+server/.env
+client/.env
+*.env.local
+
+# Database
+*.db
+*.db-journal
+server/prisma/*.db
+server/prisma/*.db-journal
+
+# Builds & logs
+client/dist/
+dist/
+*.log
+coverage/
+.DS_Store
